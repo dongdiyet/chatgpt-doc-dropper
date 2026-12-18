@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>文档分段投喂助手 · WP8 白色主题预览 v2.4</title>
+<style>
+:root{
+  --cyan:#1BA1E2;--cobalt:#0050EF;--teal:#00ABA9;--amber:#F0A30A;
+  --red:#E51400;--green:#60A917;
+  --paper:#ffffff;--paper2:#f4f4f4;--line:#d4d4d4;
+  --fg:#1c1c1c;--sub:#767676;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"Segoe WP Light","Segoe WP","Segoe UI Light","Microsoft YaHei UI Light","Microsoft YaHei",sans-serif;
+  background:#e9e9e9;color:var(--fg);padding:28px;min-height:100vh;
+}
+.hd{margin-bottom:22px;max-width:980px}
+.hd .kicker{font-size:11px;letter-spacing:2.5px;color:var(--cyan);text-transform:uppercase;margin-bottom:8px}
+.hd h1{font-size:27px;font-weight:300;letter-spacing:.5px}
+.hd p{font-size:12px;color:var(--sub);margin-top:8px;font-weight:300;line-height:1.6}
+.stage{display:flex;gap:26px;align-items:flex-start;max-width:980px}
+
+.chatgpt{flex:1;min-width:0;background:#fff;border:1px solid var(--line);height:620px;display:flex;flex-direction:column}
+.cg-top{height:42px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 16px;font-size:13px;color:#444;justify-content:space-between;font-weight:300}
+.cg-top span:last-child{color:#999;font-size:11px}
+.cg-body{flex:1;padding:20px;overflow:hidden;display:flex;flex-direction:column;gap:16px}
+.msg{max-width:84%;font-size:12px;line-height:1.75;padding:11px 13px;font-weight:300}
+.msg.u{align-self:flex-end;background:#eef6fb;color:#333}
+.msg.a{align-self:flex-start;color:#222;background:#f7f7f7}
+.msg.a .tag{color:var(--cyan);font-size:10px;letter-spacing:1.5px;margin-bottom:6px;display:block;text-transform:uppercase}
+.msg.a .mono{font-family:"Segoe UI Mono",Consolas,monospace;font-size:11px;color:#444}
+.cg-input{margin:14px;border:1px solid var(--line);height:42px;border-radius:21px;display:flex;align-items:center;padding:0 16px;color:#999;font-size:12px;font-weight:300}
+
+.panel{width:322px;flex:none;background:var(--paper);border:1px solid #bdbdbd}
+.ph{height:46px;background:var(--cyan);display:flex;align-items:center;justify-content:space-between;padding:0 14px;color:#fff}
+.ph .t{font-size:17px;font-weight:300;letter-spacing:.3px}
+.ph .fold{width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:2px}
+.ph .fold:hover{background:rgba(255,255,255,.22)}
+.ph .fold svg{display:block}
+.pb{padding:13px 14px}
+
+.segbar{display:flex;gap:7px;margin-bottom:12px}
+.segtile{flex:1;background:var(--paper2);border-left:3px solid var(--cyan);padding:7px 10px}
+.segtile.b{border-left-color:var(--cobalt)}
+.segtile .lb{font-size:10px;color:var(--sub);letter-spacing:1.4px;text-transform:uppercase}
+.segtile .vl{font-size:20px;font-weight:300;margin-top:1px;line-height:1.1;color:#222}
+.segtile .vl small{font-size:11px;color:var(--sub)}
+
+.drop{border:2px dashed var(--cyan);background:#f3fafe;padding:14px;text-align:center;margin-bottom:12px}
+.drop .big{font-size:14px;font-weight:300;color:var(--cyan)}
+.drop .sm{font-size:10px;color:var(--sub);margin-top:4px}
+
+.row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.row .lb{font-size:12px;font-weight:300;color:#333}
+.numbox{width:54px;height:24px;border:1px solid var(--line);background:#fff;color:#222;text-align:center;font-family:inherit;font-size:12px;font-weight:300;border-bottom:2px solid var(--cyan)}
+.info{position:relative;display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:var(--cyan);color:#fff;font:italic 11px Georgia,serif;cursor:help;flex:none}
+.info .tip{display:none;position:absolute;left:0;bottom:calc(100% + 8px);width:236px;background:#333;color:#fff;font:300 11px/1.65 "Segoe WP Light","Microsoft YaHei",sans-serif;padding:9px 11px;z-index:20;box-shadow:0 3px 12px rgba(0,0,0,.25)}
+.info .tip::after{content:'';position:absolute;top:100%;left:11px;border:5px solid transparent;border-top-color:#333}
+.info:hover .tip{display:block}
+.cbx{width:16px;height:16px;background:var(--cyan);display:inline-flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
+.cbx::after{content:'✓';color:#fff;font-size:12px;font-weight:600;line-height:1}
+
+.q{width:100%;background:#fff;border:none;border-bottom:2px solid var(--cyan);color:#222;font-family:inherit;font-size:12px;font-weight:300;padding:0 8px;margin-bottom:12px;resize:none;height:42px;line-height:42px;display:block}
+
+.stepper{display:flex;align-items:center}
+.stp{width:26px;height:26px;border:1px solid var(--line);background:var(--paper2);color:#333;font-size:16px;font-family:inherit;line-height:1;cursor:pointer;font-weight:300}
+.stval{width:38px;height:26px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:300;color:#222}
+.stepwrap{display:inline-flex;align-items:center;white-space:nowrap}
+.unit{font-size:11px;color:var(--sub);margin-left:6px;line-height:26px;align-self:center}
+
+.acts{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:6px;margin-bottom:8px}
+.act{border:none;color:#fff;font-family:inherit;font-size:12px;font-weight:300;padding:10px 3px;display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.act .ar{font-size:14px}
+.a-fix{background:var(--amber)}
+.a-start{background:var(--cyan)}
+.a-next{background:var(--teal)}
+
+.frow{display:flex;align-items:center;justify-content:space-between;margin:12px 0 5px}
+.flabel{font-size:10px;letter-spacing:1.6px;color:var(--sub);text-transform:uppercase}
+.clr{border:1px solid var(--line);background:#fff;color:#666;font-size:10px;font-family:inherit;font-weight:300;padding:2px 9px;cursor:pointer}
+.board{max-height:158px;overflow-y:auto;background:#fafafa;border:1px solid #eee;padding:9px 10px}
+.files{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #e4e4e4}
+.file{display:flex;align-items:center;gap:9px;padding:3px 0;font-size:11px;font-weight:300;color:#222}
+.sq{width:8px;height:8px;flex:none}
+.file:nth-child(1) .sq{background:var(--cobalt)}
+.file:nth-child(2) .sq{background:var(--teal)}
+.file:nth-child(3) .sq{background:var(--amber)}
+.log{font-family:"Segoe UI Mono",Consolas,monospace;font-size:10px;line-height:1.7}
+.l-info{color:#3979a8}
+.l-ok{color:#2e7d32}
+.l-warn{color:#b26a00}
+.l-err{color:#c62828}
+.l-hi{color:var(--cyan);font-weight:600}
+
+.note{margin-top:16px;max-width:980px;font-size:11px;color:#777;font-weight:300;line-height:1.7}
+.note b{color:var(--cyan);font-weight:400}
+</style>
+</head>
+<body>
+
+<div class="hd">
+  <div class="kicker">Windows Phone 8 · Light theme</div>
+  <h1>文档分段投喂助手 · 白色主题预览 v2.4</h1>
+  <p>段状态磁贴回顶部；文件清单并入底部滚动区（改名"文件与日志"），清空随迁；调字数 / 切句子会实时更新"已切分"段数。试试改字数或点方框对勾。</p>
+</div>
+
+<div class="stage">
+  <div class="chatgpt">
+    <div class="cg-top"><span>ChatGPT</span><span>GPT · 免费版</span></div>
+    <div class="cg-body">
+      <div class="msg u">我分 17 段发给你，请全部读完记住…</div>
+      <div class="msg a"><span class="tag">收到</span></div>
+      <div class="msg u mono">【第 14/17 段｜来源：02-02-02-PivotItem源码分析.md】<br>### 3.2 常量、字段与属性<br>| 成员 | 类型/值 | 行号 | 说明 |</div>
+      <div class="msg a"><span class="tag">收到</span></div>
+      <div class="msg u mono">【第 15/17 段｜来源：02-02-02-PivotItem源码分析.md】…</div>
+      <div class="msg a" style="align-self:flex-start;color:#c62828"><span class="tag" style="color:#c62828">注意</span>第 13 段未出现在对话中，建议补发。</div>
+    </div>
+    <div class="cg-input">询问 ChatGPT</div>
+  </div>
+
+  <div class="panel">
+    <div class="ph"><span class="t">文档分段投喂助手</span><span class="fold"><svg width="15" height="15" viewBox="0 0 16 16"><path d="M2.5 5.5 L8 11 L13.5 5.5" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+    <div class="pb">
+      <div class="segbar">
+        <div class="segtile"><div class="lb">当前段</div><div class="vl" id="curSeg">— <small>/ 17</small></div></div>
+        <div class="segtile b"><div class="lb">已切分</div><div class="vl" id="segTotal">17 <small>段</small></div></div>
+      </div>
+
+      <div class="drop">
+        <div class="big">拖入文档 或 点击选择</div>
+        <div class="sm">新导入会替换旧文件</div>
+      </div>
+
+      <div class="row">
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <span class="lb">每段字数</span>
+          <span class="info">i<span class="tip">免费版单次输入上限约 6000–8000 字（27K tokens，约 12 页）。默认每段 5000 字已留余量；调太大可能超出单次上限，导致该段发送失败。</span></span>
+          <input class="numbox" value="5000">
+        </span>
+        <span style="display:inline-flex;align-items:center;gap:9px;"><span class="cbx" id="cutBox"></span><span class="lb">在句子末尾切断</span></span>
+      </div>
+
+      <textarea class="q" readonly>最终问题（留空则自动总结）</textarea>
+
+      <div class="acts">
+        <button class="act a-fix"><span class="ar">⟲</span>补发</button>
+        <button class="act a-start"><span class="ar">▶</span>开始投喂</button>
+        <button class="act a-next"><span class="ar">→</span>下一段</button>
+      </div>
+      <div class="row" style="margin-bottom:0;margin-top:8px;">
+        <span class="lb">每段等待上限</span>
+        <span class="stepwrap"><span class="stepper"><button class="stp">−</button><span class="stval">25</span><button class="stp">+</button></span><span class="unit">秒</span></span>
+      </div>
+
+      <div class="frow"><span class="flabel">文件与日志</span><button class="clr">清空</button></div>
+      <div class="board">
+        <div class="files">
+          <div class="file"><span class="sq"></span>02-02-02-PivotItem源码分析.md</div>
+          <div class="file"><span class="sq"></span>02-02-02-PivotItem调用关系图.md</div>
+          <div class="file"><span class="sq"></span>02-02-02-未确认问题与后续实验清单.md</div>
+        </div>
+        <div class="log">
+          <div class="l-info">[18:05:12] 已发送第 12/17 段，等待回应…</div>
+          <div class="l-ok">[18:05:20] 回复已就绪（2 字），继续</div>
+          <div class="l-warn">[18:05:29] 等待已达上限（8 秒），继续</div>
+          <div class="l-err">[18:06:02] 第 13 段疑似未送达</div>
+          <div class="l-hi">[18:06:03] 补发：输入段号 13 → 已重发 ✓</div>
+          <div class="l-ok">[18:06:11] 等待上限改为 25 秒，实时生效</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="note"><b>v2.4 改动</b>　①段状态磁贴回顶部（当前段 X/N、已切分 N 段）②文件清单并入底部滚动区，窗口改名"文件与日志"，清空按钮随迁至其标题行右侧 ③调每段字数 / 切换句子切断，会实时更新"已切分 N 段"。<span style="color:var(--cyan)">预览里改字数或点方框对勾可看段数变化</span>（预览用示例总字数估算，脚本里按真实文件算）。白色主题、方形磁贴、青底白勾保持不变。</div>
+
+<script>
+(function(){
+  var TOTAL = 82000;          // 示例总字数（3 个文件）
+  var cutOn = true;
+  var num = document.querySelector('.numbox');
+  var box = document.getElementById('cutBox');
+  var segTotal = document.getElementById('segTotal');
+  var curSeg = document.getElementById('curSeg');
+  function calc(){
+    var n = parseInt(num.value, 10) || 5000;
+    var base = Math.ceil(TOTAL / n);
+    var total = base + (cutOn ? Math.round(base * 0.1) : 0);
+    segTotal.innerHTML = total + ' <small>段</small>';
+    curSeg.innerHTML = '— <small>/ ' + total + '</small>';
+  }
+  num.addEventListener('input', calc);
+  box.addEventListener('click', function(){
+    cutOn = !cutOn;
+    box.style.background = cutOn ? 'var(--cyan)' : '#fff';
+    box.style.color = cutOn ? '#fff' : 'transparent';
+    box.style.border = cutOn ? 'none' : '1px solid #999';
+    calc();
+  });
+  calc();
+})();
+</script>
+
+</body>
+</html>
